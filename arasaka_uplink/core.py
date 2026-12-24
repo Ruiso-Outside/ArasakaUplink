@@ -56,6 +56,15 @@ CHUNK = 1024 * 256
 
 
 def downloads_dir() -> Path:
+    old = HOME / "Downloads" / "Uplink"
+    if sys.platform == "win32" and HOME == Path.home() and not old.is_dir():   # quem ja recebeu arquivos continua na mesma pasta
+        try:                                                                   # Downloads movida para outro disco
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+                return Path(os.path.expandvars(winreg.QueryValueEx(k, "{374DE290-123F-4565-9164-39C4925E467B}")[0])) / "Uplink"
+        except OSError:
+            pass
     try:
         txt = (_config_home() / "user-dirs.dirs").read_text(encoding="utf-8")
         m = re.search(r'^XDG_DOWNLOAD_DIR="?([^"\n]+)"?', txt, re.M)
