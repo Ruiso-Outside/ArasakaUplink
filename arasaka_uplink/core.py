@@ -34,6 +34,21 @@ VERSION = "1.3.0"
 HOME = Path.home()
 
 
+def save_text(path: Path, text: str):
+    """Grava ao lado e so entao troca: se o PC desligar no meio, o arquivo antigo continua inteiro."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+    try:
+        os.replace(tmp, path)
+    except PermissionError:              # Windows: outro programa esta lendo o arquivo neste instante
+        path.write_text(text, encoding="utf-8")
+        tmp.unlink(missing_ok=True)
+
+
 def _config_home() -> Path:
     """Configuracoes: %APPDATA% no Windows, ~/.config (XDG) no Linux. Com a pasta pessoal trocada (testes), fica nela."""
     if sys.platform == "win32" and HOME == Path.home():
@@ -234,8 +249,7 @@ class Uplink:
             return {}
 
     def _save_trusted(self):
-        CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-        (CONFIG_DIR / "aparelhos.json").write_text(json.dumps(self.trusted, ensure_ascii=False, indent=1), encoding="utf-8")
+        save_text(CONFIG_DIR / "aparelhos.json", json.dumps(self.trusted, ensure_ascii=False, indent=1))
 
     def decide(self, dev_id: str, ok: bool, remember: bool = True):
         with self.lock:
