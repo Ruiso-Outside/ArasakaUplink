@@ -1,5 +1,5 @@
 """
-ARASAKA UPLINK // nucleo: servidor na rede de casa para trocar arquivos e textos com o celular (ou outro PC).
+Transferência: nucleo: servidor na rede de casa para trocar arquivos e textos com o celular (ou outro PC).
 
 O celular le um QR code e abre uma pagina no navegador; nao precisa instalar nada. Protecoes:
   - so aceita enderecos da rede local (192.168.x, 10.x, 172.16-31.x, fe80::, loopback);
@@ -28,10 +28,25 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 APP_ID = "arasaka-uplink"
-APP_NAME = "ARASAKA UPLINK"
+APP_NAME = "Transferência"
 VERSION = "1.3.0"
 
 HOME = Path.home()
+
+
+def save_text(path: Path, text: str):
+    """Grava ao lado e so entao troca: se o PC desligar no meio, o arquivo antigo continua inteiro."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+    try:
+        os.replace(tmp, path)
+    except PermissionError:              # Windows: outro programa esta lendo o arquivo neste instante
+        path.write_text(text, encoding="utf-8")
+        tmp.unlink(missing_ok=True)
 
 
 def _config_home() -> Path:
@@ -56,6 +71,15 @@ CHUNK = 1024 * 256
 
 
 def downloads_dir() -> Path:
+    old = HOME / "Downloads" / "Uplink"
+    if sys.platform == "win32" and HOME == Path.home() and not old.is_dir():   # quem ja recebeu arquivos continua na mesma pasta
+        try:                                                                   # Downloads movida para outro disco
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+                return Path(os.path.expandvars(winreg.QueryValueEx(k, "{374DE290-123F-4565-9164-39C4925E467B}")[0])) / "Uplink"
+        except OSError:
+            pass
     try:
         txt = (_config_home() / "user-dirs.dirs").read_text(encoding="utf-8")
         m = re.search(r'^XDG_DOWNLOAD_DIR="?([^"\n]+)"?', txt, re.M)
@@ -106,11 +130,11 @@ def local_networks() -> list[str]:
 
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-FW_RULE = "Arasaka Uplink"
+FW_RULE = "Arasaka Uplink"   # nome da regra que ja existe nos PCs: nao mudar
 
 
 def win_firewall_blocks() -> bool:
-    """Windows: o Firewall esta ligado e ainda nao ha a regra do Uplink? (le sem administrador)"""
+    """Windows: o Firewall esta ligado e ainda nao ha a regra da Transferência? (le sem administrador)"""
     def ps(cmd):
         return subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", cmd], capture_output=True, text=True,
                               timeout=20, creationflags=NO_WINDOW).stdout.strip()
@@ -123,7 +147,7 @@ def win_firewall_blocks() -> bool:
 
 
 def win_firewall_script(port: int = 7099) -> str:
-    """Comando (rodado como administrador) que libera as portas do Uplink so para a rede local, nas redes privadas."""
+    """Comando (rodado como administrador) que libera as portas da Transferência so para a rede local, nas redes privadas."""
     nets = ",".join(local_networks())
     return (f"New-NetFirewallRule -DisplayName '{FW_RULE}' -Direction Inbound -Action Allow -Protocol TCP "
             f"-LocalPort {port}-{port + 19} -RemoteAddress {nets} -Profile Private,Domain | Out-Null")
@@ -142,8 +166,8 @@ def firewall_active() -> bool:
 
 
 def firewall_command(port: int = 7099) -> list[list[str]]:
-    """Comandos do ufw que liberam as portas do Uplink so para as redes locais."""
-    return [["ufw", "allow", "from", net, "to", "any", "port", f"{port}:{port + 19}", "proto", "tcp", "comment", "Arasaka Uplink"]
+    """Comandos do ufw que liberam as portas da Transferência so para as redes locais."""
+    return [["ufw", "allow", "from", net, "to", "any", "port", f"{port}:{port + 19}", "proto", "tcp", "comment", FW_RULE]
             for net in local_networks()]
 
 
@@ -225,8 +249,7 @@ class Uplink:
             return {}
 
     def _save_trusted(self):
-        CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-        (CONFIG_DIR / "aparelhos.json").write_text(json.dumps(self.trusted, ensure_ascii=False, indent=1), encoding="utf-8")
+        save_text(CONFIG_DIR / "aparelhos.json", json.dumps(self.trusted, ensure_ascii=False, indent=1))
 
     def decide(self, dev_id: str, ok: bool, remember: bool = True):
         with self.lock:

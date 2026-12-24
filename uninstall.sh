@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ARASAKA UPLINK // desinstalador (os arquivos recebidos continuam em Downloads/Uplink)
+# Transferência: desinstalador (os arquivos recebidos continuam em Downloads/Uplink)
 set -uo pipefail
 APP_ID=arasaka-uplink
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}/$APP_ID"
@@ -13,4 +13,4 @@ if [ -e /usr/libexec/arasaka-uplink-auth ] || [ -e /usr/share/polkit-1/actions/s
     echo "Para tirar a acao de senha do sistema: sudo rm /usr/libexec/arasaka-uplink-auth /usr/share/polkit-1/actions/studio.arasaka.uplink.policy"
 fi
 update-desktop-database -q "$APPS" 2>/dev/null
-echo "■ Arasaka Uplink removido. Os arquivos recebidos continuam na pasta Downloads/Uplink."
+echo "■ Transferência removido. Os arquivos recebidos continuam na pasta Downloads/Uplink."

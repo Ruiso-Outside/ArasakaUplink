@@ -1,5 +1,5 @@
 """
-ARASAKA UPLINK // controle remoto no Windows: janelas, mouse e teclado pela API do Windows (user32, sem bibliotecas).
+Transferência: controle remoto no Windows: janelas, mouse e teclado pela API do Windows (user32, sem bibliotecas).
 
 Mesma interface do X11 em remote.py (screen_size, windows, geometry, find, activate, move, button, click, scroll,
 pointer, key, type_ascii). As coordenadas sao as da tela virtual em pixels fisicos, as mesmas do mss.

@@ -1,4 +1,4 @@
-"""ARASAKA UPLINK // ponto de entrada:  arasaka-uplink"""
+"""Transferência: ponto de entrada:  arasaka-uplink"""
 import sys
 
 from .app import main

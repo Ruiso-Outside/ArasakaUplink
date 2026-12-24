@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-#   ARASAKA UPLINK // instalador (Zorin OS / Ubuntu / Debian)
+#   Transferência: instalador (Zorin OS / Ubuntu / Debian)
 #   Arquivos e textos entre o PC e o celular pela rede de casa
 #
 #   Uso:  ./install.sh [-y]        (NAO rode com sudo)
@@ -22,7 +22,7 @@ for a in "$@"; do
   esac
 done
 
-R=$'\e[38;2;227;18;31m'; RH=$'\e[38;2;255;59;71m'; W=$'\e[38;2;236;236;240m'; G=$'\e[38;2;120;120;130m'; B=$'\e[1m'; N=$'\e[0m'
+R=$'\e[38;2;163;166;255m'; RH=$'\e[38;2;255;122;122m'; W=$'\e[38;2;241;241;246m'; G=$'\e[38;2;129;130;152m'; B=$'\e[1m'; N=$'\e[0m'
 STEP=0
 step() { STEP=$((STEP + 1)); printf '\n%s%s[%02d]%s %s%s%s\n' "$R" "$B" "$STEP" "$N" "$W$B" "$*" "$N"; }
 ok()   { printf '     %s■%s %s\n' "$R" "$N" "$*"; }
@@ -30,7 +30,7 @@ info() { printf '     %s›%s %s\n' "$R" "$N" "$*"; }
 warn() { printf '     %s!! %s%s\n' "$RH" "$*" "$N"; }
 die()  { printf '\n%s!! %s%s\n' "$RH" "$*" "$N"; exit 1; }
 
-printf '\n%s%s   A R A S A K A   U P L I N K%s\n' "$R" "$B" "$N"
+printf '\n%s%s   Transferência%s\n' "$R" "$B" "$N"
 printf '   %sPC e celular pela rede de casa%s\n' "$G" "$N"
 
 [ "$EUID" -eq 0 ] && die "Rode como seu usuario normal (sem sudo): ./install.sh"
@@ -97,7 +97,7 @@ cp -r "$DIR/arasaka_uplink" "$DATA/app/"
 find "$DATA/app" -name '__pycache__' -prune -exec rm -rf {} +
 cat > "$BIN/$APP_ID" <<EOS
 #!/bin/sh
-# ARASAKA UPLINK launcher
+# Transferência launcher
 export PYTHONPATH="$DATA/app\${PYTHONPATH:+:\$PYTHONPATH}"
 exec "$DATA/venv/bin/python" -m arasaka_uplink "\$@"
 EOS
@@ -116,7 +116,7 @@ done
 cat > "$APPS/$APP_ID.desktop" <<EOS
 [Desktop Entry]
 Type=Application
-Name=Arasaka Uplink
+Name=Transferência
 GenericName=Transferir arquivos
 Comment=Arquivos e textos entre o PC e o celular pela rede de casa
 Exec="$BIN/$APP_ID"
@@ -128,27 +128,27 @@ StartupWMClass=$APP_ID
 EOS
 update-desktop-database -q "$APPS" 2>/dev/null
 gtk-update-icon-cache -q -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor" 2>/dev/null
-ok "atalho no menu: Arasaka Uplink"
+ok "atalho no menu: Transferência"
 
 
-# firewall ligado (ufw): libera a porta do Uplink so para as redes locais deste PC (pede a senha)
+# firewall ligado (ufw): libera a porta da Transferência so para as redes locais deste PC (pede a senha)
 if command -v ufw >/dev/null && grep -q "^ENABLED=yes" /etc/ufw/ufw.conf 2>/dev/null && [ "$(systemctl is-active ufw 2>/dev/null)" = active ]; then
   step "Firewall"
   NETS=$(ip -4 -o addr show scope global | grep -oE 'inet [0-9./]+' | awk '{print $2}' | python3 -c "import ipaddress,sys; print(' '.join(sorted({str(ipaddress.ip_interface(l.strip()).network) for l in sys.stdin if l.strip() and ipaddress.ip_interface(l.strip()).network.is_private})))")
   [ -n "$NETS" ] || NETS="192.168.0.0/16"
   for net in $NETS; do
-    if sudo ufw allow from "$net" to any port 7099:7118 proto tcp comment "Arasaka Uplink" >/dev/null; then ok "porta liberada para a rede $net"; else warn "nao consegui liberar no firewall: abra o Uplink e use LIBERAR NO FIREWALL"; fi
+    if sudo ufw allow from "$net" to any port 7099:7118 proto tcp comment "Arasaka Uplink" >/dev/null; then ok "porta liberada para a rede $net"; else warn "nao consegui liberar no firewall: abra a Transferência e use LIBERAR NO FIREWALL"; fi
   done
 fi
 
-# senha do Linux para mexer no celular: acao propria do Uplink no polkit (pede a senha do seu usuario)
+# senha do Linux para mexer no celular: acao propria da Transferência no polkit (pede a senha do seu usuario)
 step "Senha do celular (polkit)"
 if sudo install -m755 "$DIR/arasaka_uplink/polkit/arasaka-uplink-auth" /usr/libexec/arasaka-uplink-auth && \
    sudo install -m644 "$DIR/arasaka_uplink/polkit/studio.arasaka.uplink.policy" /usr/share/polkit-1/actions/studio.arasaka.uplink.policy; then
-  ok "o Uplink pede a sua senha antes de mexer no celular"
+  ok "a Transferência pede a sua senha antes de mexer no celular"
 else
-  warn "nao consegui registrar a acao do polkit: o Uplink vai pedir a senha de administrador"
+  warn "nao consegui registrar a acao do polkit: a Transferência vai pedir a senha de administrador"
 fi
 
-printf '\n%s%s ■ INSTALACAO CONCLUIDA%s\n' "$R" "$B" "$N"
-printf '   %sAbra "Arasaka Uplink" no menu (ou rode: arasaka-uplink).%s\n\n' "$W" "$N"
+printf '\n%s%s ■ Pronto%s\n' "$R" "$B" "$N"
+printf '   %sAbra "Transferência" no menu (ou rode: arasaka-uplink).%s\n\n' "$W" "$N"
