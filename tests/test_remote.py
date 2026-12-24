@@ -23,7 +23,7 @@ os.environ.update(HOME=str(T), XDG_CONFIG_HOME=str(T / "cfg"), XDG_DATA_HOME=str
 if sys.platform == "win32":   # Windows: os apps vem dos atalhos do Menu Iniciar; configuracoes em %APPDATA%
     menu = T / "cfg/Microsoft/Windows/Start Menu/Programs"
     menu.mkdir(parents=True)
-    for n in ("Arasaka Teste", "Central", "Grimório", "Correio", "Bloco de Notas"):
+    for n in ("Arasaka Teste", "Central", "Código (Central)", "Transferência (Central)", "Bloco de Notas"):
         (menu / f"{n}.lnk").write_bytes(b"")
     os.environ.update(APPDATA=str(T / "cfg"), LOCALAPPDATA=str(T / "share"), PROGRAMDATA=str(T / "none"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

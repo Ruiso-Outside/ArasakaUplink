@@ -1,5 +1,5 @@
 """
-Correio: interface (PySide6 / Qt 6).
+Transferência: interface (PySide6 / Qt 6).
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from .kit import (ACCENT, WARN, Page, Panel, SidebarBrand, button, fade, label, 
                   toast_style)
 
 EXTRA_QSS = qss("""
-QListWidget#files::item { padding: 10px; border-bottom: 1px solid #163a46; }
+QListWidget#files::item { padding: 10px; border-bottom: 1px solid #121223; }
 QListWidget#files::item:selected { background: @accent-soft; }
 """)
 
@@ -40,20 +40,20 @@ class WatchBar(QWidget):
 
     def __init__(self, on_stop):
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.X11BypassWindowManagerHint)
-        self.setStyleSheet(f"background: {ACCENT.name()}; color: #1c1a12;")
+        self.setStyleSheet(f"background: {ACCENT.name()}; color: #ffffff;")
         lay = QHBoxLayout(self)
         lay.setContentsMargins(16, 6, 8, 6)
         self.lbl = label("", bold=True)
-        self.lbl.setStyleSheet("color: #1c1a12; font-weight: 700;")
+        self.lbl.setStyleSheet("color: #ffffff; font-weight: 700;")
         lay.addWidget(self.lbl)
         b = QPushButton("Encerrar")
-        b.setStyleSheet("background: #0c2630; color: #fbf1df; border: none; padding: 6px 14px;")
+        b.setStyleSheet("background: #07070f; color: #f1f1f6; border: none; padding: 6px 14px;")
         b.setCursor(Qt.PointingHandCursor)
         b.clicked.connect(on_stop)
         lay.addWidget(b)
 
     def show_for(self, names: list[str]):
-        self.lbl.setText(f"Correio · {', '.join(names)} está vendo e controlando esta tela")
+        self.lbl.setText(f"Transferência · {', '.join(names)} está vendo e controlando esta tela")
         self.adjustSize()
         g = QGuiApplication.primaryScreen().geometry()
         self.move(g.x() + (g.width() - self.width()) // 2, g.y())
@@ -65,7 +65,7 @@ class ConnectPage(Page):
     def __init__(self, win):
         super().__init__(win, "Conectar", "Leia o QR code com a câmera do celular, na mesma rede Wi-Fi")
         row = QHBoxLayout()
-        qrbox = Panel(radius=14)
+        qrbox = Panel(radius=8)
         ql = QVBoxLayout(qrbox)
         ql.setContentsMargins(18, 18, 18, 18)
         self.qr = QSvgWidget()
@@ -108,7 +108,7 @@ class ConnectPage(Page):
         info.addWidget(self.remote_lbl)
         row.addLayout(info, 1)
         self.lay.addLayout(row)
-        self.fw = Panel(radius=14)
+        self.fw = Panel(radius=8)
         self.fw.set_border(fade(WARN, .5))
         fl = QHBoxLayout(self.fw)
         fl.setContentsMargins(16, 10, 16, 10)
@@ -296,7 +296,7 @@ class SendPage(Page):
         r2.addWidget(button("Enviar texto", None, self.send_text))
         r2.addStretch()
         self.lay.addLayout(r2)
-        self.lay.addWidget(label("Os arquivos não são copiados: o celular baixa direto do lugar onde estão, enquanto o Correio estiver aberto.", "dim", wrap=True))
+        self.lay.addWidget(label("Os arquivos não são copiados: o celular baixa direto do lugar onde estão, enquanto a Transferência estiver aberta.", "dim", wrap=True))
 
     def refresh(self):
         self.list.clear()

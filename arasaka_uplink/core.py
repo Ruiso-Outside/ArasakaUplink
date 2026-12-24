@@ -1,5 +1,5 @@
 """
-Correio: nucleo: servidor na rede de casa para trocar arquivos e textos com o celular (ou outro PC).
+Transferência: nucleo: servidor na rede de casa para trocar arquivos e textos com o celular (ou outro PC).
 
 O celular le um QR code e abre uma pagina no navegador; nao precisa instalar nada. Protecoes:
   - so aceita enderecos da rede local (192.168.x, 10.x, 172.16-31.x, fe80::, loopback);
@@ -28,7 +28,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 APP_ID = "arasaka-uplink"
-APP_NAME = "Correio"
+APP_NAME = "Transferência"
 VERSION = "1.3.0"
 
 HOME = Path.home()
@@ -110,7 +110,7 @@ FW_RULE = "Arasaka Uplink"   # nome da regra que ja existe nos PCs: nao mudar
 
 
 def win_firewall_blocks() -> bool:
-    """Windows: o Firewall esta ligado e ainda nao ha a regra do Correio? (le sem administrador)"""
+    """Windows: o Firewall esta ligado e ainda nao ha a regra da Transferência? (le sem administrador)"""
     def ps(cmd):
         return subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", cmd], capture_output=True, text=True,
                               timeout=20, creationflags=NO_WINDOW).stdout.strip()
@@ -123,7 +123,7 @@ def win_firewall_blocks() -> bool:
 
 
 def win_firewall_script(port: int = 7099) -> str:
-    """Comando (rodado como administrador) que libera as portas do Correio so para a rede local, nas redes privadas."""
+    """Comando (rodado como administrador) que libera as portas da Transferência so para a rede local, nas redes privadas."""
     nets = ",".join(local_networks())
     return (f"New-NetFirewallRule -DisplayName '{FW_RULE}' -Direction Inbound -Action Allow -Protocol TCP "
             f"-LocalPort {port}-{port + 19} -RemoteAddress {nets} -Profile Private,Domain | Out-Null")
@@ -142,7 +142,7 @@ def firewall_active() -> bool:
 
 
 def firewall_command(port: int = 7099) -> list[list[str]]:
-    """Comandos do ufw que liberam as portas do Correio so para as redes locais."""
+    """Comandos do ufw que liberam as portas da Transferência so para as redes locais."""
     return [["ufw", "allow", "from", net, "to", "any", "port", f"{port}:{port + 19}", "proto", "tcp", "comment", FW_RULE]
             for net in local_networks()]
 

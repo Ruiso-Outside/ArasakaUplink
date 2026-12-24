@@ -1,5 +1,5 @@
 """
-Correio: aba Celular: controlar o celular Android pelo PC (com a senha do Linux).
+Transferência: aba Celular: controlar o celular Android pelo PC (com a senha do Linux).
 """
 from __future__ import annotations
 
@@ -133,14 +133,14 @@ class PhonePage(Page):
         self.pairing_stop = False
         self.mirrors = {}
 
-        self.tools_box = Panel(radius=14)
+        self.tools_box = Panel(radius=8)
         tl = QVBoxLayout(self.tools_box)
         tl.setContentsMargins(16, 10, 16, 10)
         self.tools_lbl = label("", "error", wrap=True)
         tl.addWidget(self.tools_lbl)
         self.lay.addWidget(self.tools_box)
 
-        self.lock_box = Panel(radius=14)
+        self.lock_box = Panel(radius=8)
         ll = QHBoxLayout(self.lock_box)
         ll.setContentsMargins(18, 12, 18, 12)
         self.lock_lbl = label("", bold=True, wrap=True)
@@ -166,7 +166,7 @@ class PhonePage(Page):
         g.addWidget(button("Procurar na rede", None, lambda: self.scan(True), "Procura celulares já pareados na rede"), 2, 0)
         g.addWidget(button("Como parear", None, self.how_to, "Passo a passo da primeira vez"), 2, 1)
         left.addLayout(g)
-        self.pair_box = Panel(radius=14)
+        self.pair_box = Panel(radius=8)
         pl = QVBoxLayout(self.pair_box)
         pl.setContentsMargins(14, 12, 14, 12)
         self.qr = QSvgWidget()
@@ -186,14 +186,14 @@ class PhonePage(Page):
         body.addWidget(lw)
 
         right = QVBoxLayout()
-        self.detail = Panel(radius=14)
+        self.detail = Panel(radius=8)
         dl = QVBoxLayout(self.detail)
         dl.setContentsMargins(18, 14, 18, 14)
         self.p_title = label("", size=24, bold=True)
         self.p_info = label("", "muted", wrap=True)
         dl.addWidget(self.p_title)
         dl.addWidget(self.p_info)
-        self.block_box = Panel(radius=14)
+        self.block_box = Panel(radius=8)
         self.block_box.set_border(fade(ERR, .6))
         bl = QVBoxLayout(self.block_box)
         bl.setContentsMargins(14, 10, 14, 10)
@@ -275,7 +275,7 @@ class PhonePage(Page):
         old = t["scrcpy"] and phone.scrcpy_version(t["scrcpy"]) < (2, 0)
         self.tools_box.setVisible(bool(missing or old))
         if missing:
-            self.tools_lbl.setText(f"Falta instalar: {', '.join(missing)}. Reinstale o Correio pela Central.")
+            self.tools_lbl.setText(f"Falta instalar: {', '.join(missing)}. Reinstale a Transferência pela Central.")
         elif old:
             v = phone.scrcpy_version(t["scrcpy"])
             msg = phone.OLD_SCRCPY.format(v=f"{v[0]}.{v[1]}")
@@ -376,7 +376,7 @@ class PhonePage(Page):
         try:
             self.qr.load(QByteArray(core.qr_svg(qr).encode()))
         except ImportError:
-            self.win.alert("QR code", "Falta o pacote qrcode: reinstale o Correio.")
+            self.win.alert("QR code", "Falta o pacote qrcode: reinstale a Transferência.")
             return
         self.pair_lbl.setText("Leia com o leitor de dentro da Depuração sem fio, não com a câmera: Opções do desenvolvedor > toque no nome "
                               "Depuração sem fio > Parear dispositivo com QR code. (A câmera comum mostra uma rede Wi-Fi com senha: ignore.) "
@@ -427,7 +427,7 @@ class PhonePage(Page):
         if not p:
             return
         try:
-            proc = phone.mirror(p.serial, f"Correio · {p.name}", self.screen_off.isChecked())
+            proc = phone.mirror(p.serial, f"Transferência · {p.name}", self.screen_off.isChecked())
             self.mirrors[p.serial] = [proc, False]
             self._line(f"> espelhando {self.names.get(p.serial, p.name)} (feche a janela para parar)")
         except Exception as e:  # noqa: BLE001
@@ -462,7 +462,7 @@ class PhonePage(Page):
                        "1. Configurações > Sobre o telefone > toque 7 vezes em Número da versão (liga as Opções do desenvolvedor).\n\n"
                        "2. Opções do desenvolvedor > ligue Depuração USB e Depuração sem fio. Xiaomi/Redmi/POCO: ligue também "
                        "\"Depuração USB (Configurações de segurança)\", senão o PC só vê a tela e não mexe.\n\n"
-                       "3. Pelo Wi-Fi: toque no nome Depuração sem fio > Parear dispositivo com QR code e leia o QR do Correio com "
+                       "3. Pelo Wi-Fi: toque no nome Depuração sem fio > Parear dispositivo com QR code e leia o QR da Transferência com "
                        "esse leitor (a câmera comum não serve). Ou use Parear dispositivo com código de pareamento > Com código.\n\n"
                        "4. Pelo cabo (o mais garantido para tela quebrada): ligue no USB e marque \"Sempre permitir neste computador\".\n\n"
                        "Se o celular não aparecer: PROCURAR NA REDE, ou POR IP com o \"Endereço IP e porta\" da tela Depuração sem fio.")

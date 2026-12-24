@@ -1,4 +1,4 @@
-"""Servidor do Correio: codigo, aprovacao do aparelho, envio de arquivo e texto, download e nomes perigosos.
+"""Servidor da Transferência: codigo, aprovacao do aparelho, envio de arquivo e texto, download e nomes perigosos.
 
     python tests/test_server.py
 """
@@ -36,7 +36,7 @@ def req(path, data=None, key=up.key, dev=DEV, method=None, ctype="application/js
 
 
 code, body = req("/")
-assert code == 200 and b"<title>Correio<" in body, "pagina"
+assert code == 200 and "<title>Transferência<".encode() in body, "pagina"
 assert req("/api/hello", b'{"device":"%s","name":"Teste"}' % DEV.encode(), key="errado")[0] == 403, "codigo errado"
 code, body = req("/api/hello", json.dumps({"device": DEV, "name": "Celular de teste"}).encode())
 assert code == 200 and json.loads(body)["state"] == "pendente" and events["dev"] == [DEV], "aparelho novo fica pendente"

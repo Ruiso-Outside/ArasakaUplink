@@ -71,7 +71,7 @@ Caused by: java.lang.NullPointerException
 	at android.hardware.input.InputManager.getInstance(InputManager.java:271)"""
 assert "1.25" in P.mirror_problem(old_log) and "Central" in P.mirror_problem(old_log)
 
-# espelhar usa o scrcpy oficial baixado, com o mesmo adb do Correio
+# espelhar usa o scrcpy oficial baixado, com o mesmo adb da Transferência
 import tempfile, os
 with tempfile.TemporaryDirectory() as td:
     if os.name == "nt":   # Windows: um .cmd faz o papel do scrcpy.exe

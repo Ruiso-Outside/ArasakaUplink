@@ -1,5 +1,5 @@
 """
-Correio: rotas do controle remoto (/api/r/...): apps, abrir, janelas, video da tela e comandos.
+Transferência: rotas do controle remoto (/api/r/...): apps, abrir, janelas, video da tela e comandos.
 
 Permissao propria, separada da de arquivos: na primeira vez que um aparelho pede para ver/controlar, o PC pergunta.
 Enquanto houver alguem vendo, o app mostra um aviso no PC com o botao de encerrar.
@@ -28,9 +28,9 @@ SESSION_IDLE = 30 * 60
 
 
 # Windows: nome do atalho no Menu Iniciar -> id do app (os atalhos antigos, "Arasaka Daemon", viram o id direto)
-WIN_APPS = {"Central": "arasaka-central", "Grimório": "arasaka-daemon", "Ponte": "arasaka-bridge", "Miragem": "arasaka-blackwall",
-            "Âmbar": "arasaka-relic", "Estalo": "arasaka-cyberdeck", "Oficina": "arasaka-ripperdoc", "Segredo": "arasaka-shard",
-            "Correio": "arasaka-uplink", "Afazeres": "arasaka-gigs", "Bancada": "arasaka-techie"}
+WIN_APPS = {"Central": "arasaka-central", "Código": "arasaka-daemon", "Apps do Windows": "arasaka-bridge", "Máquinas virtuais": "arasaka-blackwall",
+            "Backup": "arasaka-relic", "Lançador": "arasaka-cyberdeck", "Manutenção": "arasaka-ripperdoc", "Senhas": "arasaka-shard",
+            "Transferência": "arasaka-uplink", "Tarefas": "arasaka-gigs", "Montagem de PC": "arasaka-techie"}
 
 
 class RemoteHub:
@@ -47,7 +47,7 @@ class RemoteHub:
             self.perms: dict[str, bool] = json.loads(self.perms_path.read_text(encoding="utf-8"))
         except Exception:
             self.perms = {}
-        self.temp: set[str] = set()      # "so desta vez": vale ate fechar o Correio, nunca vai para o disco
+        self.temp: set[str] = set()      # "so desta vez": vale ate fechar a Transferência, nunca vai para o disco
         self.lock = threading.Lock()
 
     # ------------------------------------------------ permissoes
@@ -96,7 +96,7 @@ class RemoteHub:
         out, seen, central = [], set(), None
         for d in menus:
             for f in sorted(d.glob("*.lnk")) if d.is_dir() else []:
-                name = f.stem
+                name = f.stem.removesuffix(" (Central)")
                 app_id = WIN_APPS.get(name) or name.lower().replace(" ", "-")
                 if app_id in seen or app_id == "arasaka-uplink" or not (name in WIN_APPS or name.startswith(("Arasaka ", "Demonic"))):
                     continue

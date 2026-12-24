@@ -1,3 +1,3 @@
 #!/bin/sh
-# Correio: so confirma a senha (pelo polkit) antes de mexer no celular. Nao faz mais nada.
+# Transferência: so confirma a senha (pelo polkit) antes de mexer no celular. Nao faz mais nada.
 exit 0

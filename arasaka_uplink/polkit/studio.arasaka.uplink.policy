@@ -2,10 +2,10 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
-  <vendor>Correio</vendor>
+  <vendor>Transferência</vendor>
   <action id="studio.arasaka.uplink.celular">
-    <description>Controlar o celular pelo Correio</description>
-    <message>Digite a sua senha para controlar o celular pelo Correio</message>
+    <description>Controlar o celular pela Transferência</description>
+    <message>Digite a sua senha para controlar o celular pela Transferência</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>

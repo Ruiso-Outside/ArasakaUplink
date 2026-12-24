@@ -1,9 +1,9 @@
 """
-Correio: confirma a senha do sistema antes de mexer no celular (polkit no Linux, Windows Hello ou UAC no Windows).
+Transferência: confirma a senha do sistema antes de mexer no celular (polkit no Linux, Windows Hello ou UAC no Windows).
 
-Usa o polkit (a janela de senha do proprio sistema). Com a acao do Correio instalada, pede a senha do seu usuario
+Usa o polkit (a janela de senha do proprio sistema). Com a acao da Transferência instalada, pede a senha do seu usuario
 com a mensagem certa; sem ela, cai na confirmacao padrao de administrador (pkexec /bin/true).
-A senha nunca passa pelo Correio: quem pergunta e confere e o sistema.
+A senha nunca passa pela Transferência: quem pergunta e confere e o sistema.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ function Await($op, $t) { $task = $asTask.MakeGenericMethod($t).Invoke($null, @(
 $V = [Windows.Security.Credentials.UI.UserConsentVerifier, Windows.Security.Credentials.UI, ContentType = WindowsRuntime]
 $a = Await ($V::CheckAvailabilityAsync()) ([Windows.Security.Credentials.UI.UserConsentVerifierAvailability])
 if ("$a" -ne 'Available') { exit 3 }
-$r = Await ($V::RequestVerificationAsync('Correio: confirme que é você para mexer no celular')) ([Windows.Security.Credentials.UI.UserConsentVerificationResult])
+$r = Await ($V::RequestVerificationAsync('Transferência: confirme que é você para mexer no celular')) ([Windows.Security.Credentials.UI.UserConsentVerificationResult])
 if ("$r" -eq 'Verified') { exit 0 } elseif ("$r" -eq 'Canceled') { exit 126 } else { exit 127 }
 """
 

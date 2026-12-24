@@ -1,11 +1,11 @@
-# Correio
+# Transferência
 
 Arquivos e textos entre o **PC e o celular** pela rede de casa,. Sem nuvem, sem cabo e
 **sem instalar app no celular**: ele lê um QR code e abre uma página no navegador.
 
 ## Como usar
 
-1. Abra o **Correio** no PC. Aparece um QR code.
+1. Abra a **Transferência** no PC. Aparece um QR code.
 2. No celular, na **mesma rede Wi-Fi**, aponte a câmera para o QR code e abra o link.
 3. No PC, **aceite** o aparelho na primeira vez (depois ele fica lembrado).
 4. No celular: **Escolher fotos e arquivos** manda para o PC; **Enviar texto** manda um texto ou link.
@@ -13,7 +13,7 @@ Arquivos e textos entre o **PC e o celular** pela rede de casa,. Sem nuvem, sem 
 
 Os arquivos recebidos vão para `Downloads/Uplink` (dá para trocar a pasta). Nada é sobrescrito: nomes
 repetidos ganham `(1)`, `(2)`... Os arquivos que você compartilha não são copiados: o celular baixa direto do
-lugar onde eles estão, enquanto o Correio estiver aberto.
+lugar onde eles estão, enquanto a Transferência estiver aberta.
 
 ## Usar os apps do PC pelo celular (controle remoto)
 
@@ -50,17 +50,17 @@ Usa o **ADB** (a depuração do próprio Android) e o **scrcpy** (espelhamento d
 **Consentimento no celular, uma vez (com a tela funcionando):**
 1. Configurações > Sobre o telefone > toque 7 vezes em **Número da versão** (liga as Opções do desenvolvedor).
 2. Opções do desenvolvedor > ligue **Depuração USB** e **Depuração sem fio**.
-3. **Pelo Wi-Fi:** toque no **nome** "Depuração sem fio" > **Parear dispositivo com QR code** e leia o QR do Correio com
+3. **Pelo Wi-Fi:** toque no **nome** "Depuração sem fio" > **Parear dispositivo com QR code** e leia o QR da Transferência com
    **esse leitor** (a câmera comum acha que é uma rede Wi-Fi e mostra nome e senha de rede: não serve). Se preferir,
-   **Parear dispositivo com código de pareamento** e, no Correio, **Parear com código** (endereço e 6 números).
+   **Parear dispositivo com código de pareamento** e, na Transferência, **Parear com código** (endereço e 6 números).
 4. **Pelo cabo (o mais garantido):** ligue no USB e marque **"Sempre permitir neste computador"**.
 5. **Xiaomi, Redmi e POCO:** em Opções do desenvolvedor, ligue também **"Depuração USB (Configurações de segurança)"**. Sem ela o
-   PC vê a tela mas não mexe (a Xiaomi pede chip no celular e a conta Mi conectada). O Correio avisa quando falta.
+   PC vê a tela mas não mexe (a Xiaomi pede chip no celular e a conta Mi conectada). A Transferência avisa quando falta.
 
-Depois disso o celular não pergunta mais nada: o Correio reconecta sozinho quando ele aparece na rede (ou no cabo). Ele mesmo procura o celular na rede (mDNS, pelo serviço de descoberta do sistema), porque o `adb` do Ubuntu vem sem essa busca. Se não achar, use **Conectar por IP** com o "Endereço IP e porta" da tela Depuração sem fio.
+Depois disso o celular não pergunta mais nada: a Transferência reconecta sozinha quando ele aparece na rede (ou no cabo). Ele mesmo procura o celular na rede (mDNS, pelo serviço de descoberta do sistema), porque o `adb` do Ubuntu vem sem essa busca. Se não achar, use **Conectar por IP** com o "Endereço IP e porta" da tela Depuração sem fio.
 
 **No PC, sempre a sua senha do Linux:** a aba Celular começa trancada. **Destravar com a senha** abre a janela de senha do
-próprio sistema (polkit; a senha nunca passa pelo Correio) e vale 15 minutos sem uso, ou até **Trancar agora**.
+próprio sistema (polkit; a senha nunca passa pela Transferência) e vale 15 minutos sem uso, ou até **Trancar agora**.
 
 | Na aba Celular | O que faz |
 |---|---|
@@ -77,7 +77,7 @@ próprio sistema (polkit; a senha nunca passa pelo Correio) e vale 15 minutos se
 - Com a tela travada por senha/PIN, os arquivos só aparecem depois de desbloquear (use **Digitar / PIN**).
 
 **Transparência:** o Android mostra uma notificação fixa enquanto a depuração estiver conectada, e tudo se desfaz no celular
-em Opções do desenvolvedor > **Revogar autorizações de depuração USB**. A senha protege o caminho pelo Correio; o `adb`
+em Opções do desenvolvedor > **Revogar autorizações de depuração USB**. A senha protege o caminho pela Transferência; o `adb`
 continua disponível no terminal da sua conta, como em qualquer PC com ADB.
 
 ## Segurança
@@ -85,7 +85,7 @@ continua disponível no terminal da sua conta, como em qualquer PC com ADB.
 | Proteção | Como |
 |---|---|
 | **Só a rede local** | O servidor recusa endereços de fora (aceita só 192.168.x, 10.x, 172.16–31.x, fe80:: e o próprio PC) |
-| **Código secreto** | Cada vez que o Correio abre, sorteia um código novo, que vai no QR code depois do `#` (não aparece em registros) |
+| **Código secreto** | Cada vez que a Transferência abre, sorteia um código novo, que vai no QR code depois do `#` (não aparece em registros) |
 | **Aprovação** | Cada aparelho novo precisa ser aceito no PC. Os aceitos ficam lembrados (dá para esquecer na aba Conectar) |
 | **Só enquanto aberto** | O servidor existe só com o app aberto, e não registra acessos nem IPs |
 
@@ -100,7 +100,7 @@ um certificado válido sem instalar algo no celular. Por isso, use em casa, não
    O instalador também faz isso (pedindo a senha) quando o firewall está ligado.
 2. **Mesma rede:** o PC no cabo e o celular no Wi-Fi funcionam juntos se estiverem no mesmo roteador. Não funciona se o
    celular estiver na **rede de convidados** ou num roteador/repetidor com outra faixa de endereços (o começo do IP do
-   celular, em Configurações > Wi-Fi > detalhes, deve ser o mesmo do endereço que aparece no Correio, ex.: `192.168.1.`).
+   celular, em Configurações > Wi-Fi > detalhes, deve ser o mesmo do endereço que aparece na Transferência, ex.: `192.168.1.`).
 3. **Isolamento do Wi-Fi:** alguns roteadores têm "isolamento de cliente/AP" ligado, que impede o Wi-Fi de falar com
    os aparelhos do cabo. Desligue nas configurações do roteador.
 
