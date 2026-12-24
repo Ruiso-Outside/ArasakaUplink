@@ -1,5 +1,5 @@
 """
-ARASAKA UPLINK // rotas do controle remoto (/api/r/...): apps, abrir, janelas, video da tela e comandos.
+Correio: rotas do controle remoto (/api/r/...): apps, abrir, janelas, video da tela e comandos.
 
 Permissao propria, separada da de arquivos: na primeira vez que um aparelho pede para ver/controlar, o PC pergunta.
 Enquanto houver alguem vendo, o app mostra um aviso no PC com o botao de encerrar.
@@ -27,6 +27,12 @@ FPS = 10
 SESSION_IDLE = 30 * 60
 
 
+# Windows: nome do atalho no Menu Iniciar -> id do app (os atalhos antigos, "Arasaka Daemon", viram o id direto)
+WIN_APPS = {"Central": "arasaka-central", "Grimório": "arasaka-daemon", "Ponte": "arasaka-bridge", "Miragem": "arasaka-blackwall",
+            "Âmbar": "arasaka-relic", "Estalo": "arasaka-cyberdeck", "Oficina": "arasaka-ripperdoc", "Segredo": "arasaka-shard",
+            "Correio": "arasaka-uplink", "Afazeres": "arasaka-gigs", "Bancada": "arasaka-techie"}
+
+
 class RemoteHub:
     def __init__(self, up):
         self.up = up
@@ -41,7 +47,7 @@ class RemoteHub:
             self.perms: dict[str, bool] = json.loads(self.perms_path.read_text(encoding="utf-8"))
         except Exception:
             self.perms = {}
-        self.temp: set[str] = set()      # "so desta vez": vale ate fechar o Uplink, nunca vai para o disco
+        self.temp: set[str] = set()      # "so desta vez": vale ate fechar o Correio, nunca vai para o disco
         self.lock = threading.Lock()
 
     # ------------------------------------------------ permissoes
@@ -91,16 +97,16 @@ class RemoteHub:
         for d in menus:
             for f in sorted(d.glob("*.lnk")) if d.is_dir() else []:
                 name = f.stem
-                if name in seen or not (name.startswith("Arasaka ") or name.startswith("Demonic")) or name == "Arasaka Uplink":
+                app_id = WIN_APPS.get(name) or name.lower().replace(" ", "-")
+                if app_id in seen or app_id == "arasaka-uplink" or not (name in WIN_APPS or name.startswith(("Arasaka ", "Demonic"))):
                     continue
-                seen.add(name)
-                app_id = name.lower().replace(" ", "-")
+                seen.add(app_id)
                 key = "app:" + app_id
                 svg = local / app_id / "app" / app_id.replace("-", "_") / "assets" / f"{app_id}.svg"
                 if svg.is_file():
                     self.icons[key] = svg
                 app = {"key": key, "name": name, "kind": "app", "cmd": [WIN_OPEN, str(f)], "cls": name, "desc": ""}
-                if name == "Arasaka Central":
+                if app_id == "arasaka-central":
                     central = app
                 out.append(app)
         mods = Path(os.environ.get("APPDATA") or HOME) / "Arasaka Central" / "modules"
@@ -115,7 +121,7 @@ class RemoteHub:
                 if png:
                     self.icons["mod:" + mid] = png
                 out.append({"key": "mod:" + mid, "name": m.get("name", mid), "kind": "modulo", "cmd": central["cmd"] + [f"--module={mid}"],
-                            "cls": "Arasaka Central", "desc": "Módulo da Arasaka Central"})
+                            "cls": central["cls"], "desc": "Módulo da Central"})
         return out
 
     def apps(self) -> list[dict]:
@@ -154,7 +160,7 @@ class RemoteHub:
                 if png:
                     self.icons[key] = png
                 out.append({"key": key, "name": m.get("name", mid), "kind": "modulo", "cmd": central["cmd"] + [f"--module={mid}"],
-                            "cls": "arasaka-central", "desc": "Módulo da Arasaka Central"})
+                            "cls": "arasaka-central", "desc": "Módulo da Central"})
         return out
 
     def _icon(self, key: str, icon: str):

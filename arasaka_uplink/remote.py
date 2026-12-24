@@ -1,9 +1,9 @@
 """
-ARASAKA UPLINK // controle remoto (X11; no Windows, win32desk.py): janelas, captura da tela e mouse/teclado.
+Correio: controle remoto (X11; no Windows, win32desk.py): janelas, captura da tela e mouse/teclado.
 
 Usa a propria sessao grafica (X11): mss para capturar, Pillow para virar JPEG e a extensao XTest (python-xlib)
 para mover o mouse, clicar e digitar. No Wayland isso nao funciona (o Wayland exige um portal com permissao),
-e o Uplink avisa na tela.
+e o Correio avisa na tela.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def supported() -> tuple[bool, str]:
             import mss  # noqa: F401
             from PIL import Image  # noqa: F401
         except ImportError as e:
-            return False, f"falta um pacote do controle remoto ({e.name}): reinstale o Uplink"
+            return False, f"falta um pacote do controle remoto ({e.name}): reinstale o Correio"
         return True, ""
     if os.environ.get("XDG_SESSION_TYPE") == "wayland" and not os.environ.get("DISPLAY"):
         return False, "a sessão é Wayland: entre na sessão Xorg (na tela de login) para usar o controle remoto"
@@ -35,7 +35,7 @@ def supported() -> tuple[bool, str]:
         from PIL import Image  # noqa: F401
         from Xlib import display  # noqa: F401
     except ImportError as e:
-        return False, f"falta um pacote do controle remoto ({e.name}): reinstale o Uplink"
+        return False, f"falta um pacote do controle remoto ({e.name}): reinstale o Correio"
     return True, ""
 
 

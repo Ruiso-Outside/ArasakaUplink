@@ -1,5 +1,5 @@
 """
-ARASAKA UPLINK // interface (PySide6 / Qt 6).
+Correio: interface (PySide6 / Qt 6).
 """
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QObject, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QColor, QDesktopServices, QGuiApplication, QIcon
+from PySide6.QtGui import QDesktopServices, QGuiApplication, QIcon
 from PySide6.QtSvgWidgets import QSvgWidget
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QListWidget,
                                QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QStackedWidget,
@@ -16,13 +16,13 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFileDialo
 
 from . import core, fx
 from .core import APP_NAME, VERSION
-from .kit import CutFrame, Page, SidebarBrand, button, label, load_fonts, spaced, stylesheet
+from .kit import (ACCENT, WARN, Page, Panel, SidebarBrand, button, fade, label, load_fonts, qss, sized, stylesheet,
+                  toast_style)
 
-EXTRA_QSS = """
-QPlainTextEdit { background: #050506; border: 1px solid #2a2a31; color: #ececf0; padding: 6px; }
-QListWidget#files::item { padding: 10px; border-bottom: 1px solid #16161a; }
-QListWidget#files::item:selected { background: rgba(227,18,31,0.18); border-left: 3px solid #e3121f; }
-"""
+EXTRA_QSS = qss("""
+QListWidget#files::item { padding: 10px; border-bottom: 1px solid #163a46; }
+QListWidget#files::item:selected { background: @accent-soft; }
+""")
 
 
 class Bridge(QObject):
@@ -40,20 +40,20 @@ class WatchBar(QWidget):
 
     def __init__(self, on_stop):
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.X11BypassWindowManagerHint)
-        self.setStyleSheet("background:#e3121f; color:#ffffff;")
+        self.setStyleSheet(f"background: {ACCENT.name()}; color: #1c1a12;")
         lay = QHBoxLayout(self)
         lay.setContentsMargins(16, 6, 8, 6)
-        self.lbl = label("", px=2, bold=True)
-        self.lbl.setStyleSheet("color:#ffffff;")
+        self.lbl = label("", bold=True)
+        self.lbl.setStyleSheet("color: #1c1a12; font-weight: 700;")
         lay.addWidget(self.lbl)
-        b = QPushButton("ENCERRAR")
-        b.setStyleSheet("background:#000; color:#fff; border:none; padding:6px 14px; font-weight:bold; letter-spacing:2px;")
+        b = QPushButton("Encerrar")
+        b.setStyleSheet("background: #0c2630; color: #fbf1df; border: none; padding: 6px 14px;")
         b.setCursor(Qt.PointingHandCursor)
         b.clicked.connect(on_stop)
         lay.addWidget(b)
 
     def show_for(self, names: list[str]):
-        self.lbl.setText(f"■  UPLINK · {', '.join(names)} está vendo e controlando esta tela")
+        self.lbl.setText(f"Correio · {', '.join(names)} está vendo e controlando esta tela")
         self.adjustSize()
         g = QGuiApplication.primaryScreen().geometry()
         self.move(g.x() + (g.width() - self.width()) // 2, g.y())
@@ -63,9 +63,9 @@ class WatchBar(QWidget):
 
 class ConnectPage(Page):
     def __init__(self, win):
-        super().__init__(win, "CONECTAR", "Leia o QR code com a câmera do celular, na mesma rede Wi-Fi", "UPLINK://LINK")
+        super().__init__(win, "Conectar", "Leia o QR code com a câmera do celular, na mesma rede Wi-Fi")
         row = QHBoxLayout()
-        qrbox = CutFrame(cut=14)
+        qrbox = Panel(radius=14)
         ql = QVBoxLayout(qrbox)
         ql.setContentsMargins(18, 18, 18, 18)
         self.qr = QSvgWidget()
@@ -76,29 +76,29 @@ class ConnectPage(Page):
         ql.addWidget(self.noqr)
         row.addWidget(qrbox)
         info = QVBoxLayout()
-        info.addWidget(label("ENDERECO", "muted", 2, 11, True))
+        info.addWidget(label("Endereço", "muted", 14, True))
         self.url = QLabel()
         self.url.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.url.setWordWrap(True)
-        spaced(self.url, 0.5, 14)
+        sized(self.url, 16)
         info.addWidget(self.url)
         r = QHBoxLayout()
         self.ip = QComboBox()
         self.ip.currentTextChanged.connect(self.refresh)
         r.addWidget(self.ip, 1)
-        r.addWidget(button("COPIAR LINK", None, lambda: (QGuiApplication.clipboard().setText(self.win.up.url(self.ip.currentText())), self.win.toast("Link copiado"))))
+        r.addWidget(button("Copiar link", None, lambda: (QGuiApplication.clipboard().setText(self.win.up.url(self.ip.currentText())), self.win.toast("Link copiado"))))
         info.addLayout(r)
         info.addWidget(label("O link tem um código secreto desta sessão. Cada aparelho novo precisa ser aceito aqui; os aceitos ficam lembrados.",
                              "muted", wrap=True))
         info.addSpacing(10)
-        info.addWidget(label("APARELHOS", "muted", 2, 11, True))
+        info.addWidget(label("Aparelhos", "muted", 14, True))
         self.devs = QListWidget()
         self.devs.setObjectName("files")
         self.devs.setMinimumHeight(160)
         info.addWidget(self.devs, 1)
-        info.addWidget(button("ESQUECER APARELHO", None, self.forget))
+        info.addWidget(button("Esquecer aparelho", None, self.forget))
         info.addSpacing(10)
-        info.addWidget(label("CONTROLE REMOTO", "muted", 2, 11, True))
+        info.addWidget(label("Controle remoto", "muted", 14, True))
         rr = QHBoxLayout()
         self.remote_btn = button("", None, self.toggle_remote)
         rr.addWidget(self.remote_btn)
@@ -108,15 +108,15 @@ class ConnectPage(Page):
         info.addWidget(self.remote_lbl)
         row.addLayout(info, 1)
         self.lay.addLayout(row)
-        self.fw = CutFrame(cut=10)
-        self.fw.set_border(QColor(150, 110, 20))
+        self.fw = Panel(radius=14)
+        self.fw.set_border(fade(WARN, .5))
         fl = QHBoxLayout(self.fw)
         fl.setContentsMargins(16, 10, 16, 10)
-        self.fw_lbl = label("", "red", wrap=True)
+        self.fw_lbl = label("", "error", wrap=True)
         fl.addWidget(self.fw_lbl, 1)
-        self.fw_btn = button("LIBERAR NO FIREWALL", "primary", self.open_firewall)
+        self.fw_btn = button("Liberar no firewall", "primary", self.open_firewall)
         fl.addWidget(self.fw_btn)
-        fl.addWidget(button("JÁ LIBEREI", None, self.firewall_done))
+        fl.addWidget(button("Já liberei", None, self.firewall_done))
         self.lay.insertWidget(1, self.fw)      # logo abaixo do titulo: e o motivo mais comum de o celular nao conectar
         self.lay.addWidget(label("Funciona só na sua rede (HTTP local): use em casa, não em Wi-Fi público.", "dim", wrap=True))
         self.lay.addStretch()
@@ -187,11 +187,11 @@ class ConnectPage(Page):
             self.noqr.setText("")
         except ImportError:
             self.qr.hide()
-            self.noqr.setText("Falta o pacote qrcode: use COPIAR LINK e mande o link para o celular.")
+            self.noqr.setText("Falta o pacote qrcode: use Copiar link e mande o link para o celular.")
         self.refresh_remote()
         self.devs.clear()
         for d in sorted(self.win.up.devices.values(), key=lambda d: -d.seen):
-            it = QListWidgetItem(f"{d.name}   ·   {d.state.upper()}   ·   {d.ip}")
+            it = QListWidgetItem(f"{d.name}   ·   {d.state}   ·   {d.ip}")
             it.setData(Qt.UserRole, d.id)
             self.devs.addItem(it)
         for did, name in self.win.up.trusted.items():
@@ -204,7 +204,7 @@ class ConnectPage(Page):
         from . import remote as R
         ok, why = R.supported()
         hub = self.win.up.remote
-        self.remote_btn.setText("DESLIGAR O CONTROLE REMOTO" if hub.enabled else "LIGAR O CONTROLE REMOTO")
+        self.remote_btn.setText("Desligar o controle remoto" if hub.enabled else "Ligar o controle remoto")
         self.remote_btn.setEnabled(ok)
         names = hub.watching()
         self.remote_lbl.setText(why if not ok else ("Desligado: os aparelhos só trocam arquivos e textos." if not hub.enabled else
@@ -226,7 +226,7 @@ class ConnectPage(Page):
 
 class ReceivedPage(Page):
     def __init__(self, win):
-        super().__init__(win, "RECEBIDOS", "O que chegou do celular", "UPLINK://INBOX")
+        super().__init__(win, "Recebidos", "O que chegou do celular")
         self.where = label("", "muted", wrap=True)
         self.lay.addWidget(self.where)
         self.list = QListWidget()
@@ -235,18 +235,18 @@ class ReceivedPage(Page):
         self.list.itemDoubleClicked.connect(lambda it: QDesktopServices.openUrl(QUrl.fromLocalFile(it.data(Qt.UserRole))))
         self.lay.addWidget(self.list, 1)
         r = QHBoxLayout()
-        r.addWidget(button("ABRIR PASTA", None, lambda: (self.win.up.recv_dir.mkdir(parents=True, exist_ok=True),
+        r.addWidget(button("Abrir pasta", None, lambda: (self.win.up.recv_dir.mkdir(parents=True, exist_ok=True),
                                                         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.win.up.recv_dir))))))
-        r.addWidget(button("TROCAR PASTA...", None, self.pick))
+        r.addWidget(button("Trocar pasta...", None, self.pick))
         r.addStretch()
         self.lay.addLayout(r)
-        self.lay.addWidget(label("TEXTOS RECEBIDOS", "muted", 2, 11, True))
+        self.lay.addWidget(label("Textos recebidos", "muted", 14, True))
         self.texts = QPlainTextEdit()
         self.texts.setReadOnly(True)
         self.texts.setMaximumHeight(170)
         self.lay.addWidget(self.texts)
         r2 = QHBoxLayout()
-        r2.addWidget(button("COPIAR O ÚLTIMO TEXTO", None, self.copy_last))
+        r2.addWidget(button("Copiar o último texto", None, self.copy_last))
         r2.addStretch()
         self.lay.addLayout(r2)
         self.last_text = ""
@@ -277,26 +277,26 @@ class ReceivedPage(Page):
 
 class SendPage(Page):
     def __init__(self, win):
-        super().__init__(win, "ENVIAR", "Arquivos e textos que o celular pode baixar", "UPLINK://OUTBOX")
+        super().__init__(win, "Enviar", "Arquivos e textos que o celular pode baixar")
         self.list = QListWidget()
         self.list.setObjectName("files")
         self.list.setMinimumHeight(240)
         self.lay.addWidget(self.list, 1)
         r = QHBoxLayout()
-        r.addWidget(button("COMPARTILHAR ARQUIVOS...", "primary", self.add))
-        r.addWidget(button("PARAR DE COMPARTILHAR", None, self.remove))
+        r.addWidget(button("Compartilhar arquivos...", "primary", self.add))
+        r.addWidget(button("Parar de compartilhar", None, self.remove))
         r.addStretch()
         self.lay.addLayout(r)
-        self.lay.addWidget(label("TEXTO PARA O CELULAR", "muted", 2, 11, True))
+        self.lay.addWidget(label("Texto para o celular", "muted", 14, True))
         self.text = QPlainTextEdit()
-        self.text.setPlaceholderText("Um link, um endereço, uma senha temporária... aparece na página do celular com o botão COPIAR")
+        self.text.setPlaceholderText("Um link, um endereço, uma senha temporária... aparece na página do celular com o botão Copiar")
         self.text.setMaximumHeight(110)
         self.lay.addWidget(self.text)
         r2 = QHBoxLayout()
-        r2.addWidget(button("ENVIAR TEXTO", None, self.send_text))
+        r2.addWidget(button("Enviar texto", None, self.send_text))
         r2.addStretch()
         self.lay.addLayout(r2)
-        self.lay.addWidget(label("Os arquivos não são copiados: o celular baixa direto do lugar onde estão, enquanto o Uplink estiver aberto.", "dim", wrap=True))
+        self.lay.addWidget(label("Os arquivos não são copiados: o celular baixa direto do lugar onde estão, enquanto o Correio estiver aberto.", "dim", wrap=True))
 
     def refresh(self):
         self.list.clear()
@@ -362,34 +362,33 @@ class MainWindow(QMainWindow):
         sl = QVBoxLayout(side)
         sl.setContentsMargins(0, 0, 0, 14)
         sl.setSpacing(2)
-        sl.addWidget(SidebarBrand("UPLINK"))
+        sl.addWidget(SidebarBrand())
         sl.addSpacing(10)
         self.nav = QButtonGroup(self)
         self.stack = QStackedWidget()
         from .phone_ui import PhonePage
         self.pages = {"connect": ConnectPage(self), "recv": ReceivedPage(self), "send": SendPage(self), "phone": PhonePage(self)}
-        for i, (key, text) in enumerate([("connect", "CONECTAR"), ("recv", "RECEBIDOS"), ("send", "ENVIAR"), ("phone", "CELULAR")]):
-            b = QPushButton(f"{i + 1:02d}   {text}")
+        for i, (key, text) in enumerate([("connect", "Conectar"), ("recv", "Recebidos"), ("send", "Enviar"), ("phone", "Celular")]):
+            b = QPushButton(text)
             b.setObjectName("nav")
             b.setCheckable(True)
             b.setCursor(Qt.PointingHandCursor)
-            spaced(b, 2.5)
             b.clicked.connect(lambda _=False, k=key: self.go(k))
             self.nav.addButton(b, i)
             sl.addWidget(b)
             self.stack.addWidget(self.pages[key])
         sl.addStretch()
-        st = label(f"■  ONLINE · PORTA {self.up.port}", "muted", 1.5, 11, True)
+        st = label(f"Pronto · porta {self.up.port}", "muted", 14, True)
         st.setContentsMargins(20, 0, 0, 0)
         sl.addWidget(st)
-        ver = label(f"UPLINK v{VERSION}", "dim", 2, 11)
+        ver = label(f"Versão {VERSION}", "dim", 14)
         ver.setContentsMargins(20, 0, 0, 0)
         sl.addWidget(ver)
         h.addWidget(side)
         h.addWidget(self.stack, 1)
         self.setCentralWidget(root)
         self.toast_lbl = QLabel(self)
-        self.toast_lbl.setStyleSheet("background:#000; border:1px solid #e3121f; padding:10px 18px; color:#ececf0;")
+        self.toast_lbl.setStyleSheet(toast_style())
         self.toast_lbl.hide()
         self.go("connect")
 
@@ -405,9 +404,9 @@ class MainWindow(QMainWindow):
         mb.setWindowTitle("Novo aparelho")
         mb.setText(f"\"{dev.name}\" ({dev.ip}) quer se conectar.")
         mb.setInformativeText("Aceite só se for um aparelho seu. Aceito, ele pode enviar arquivos e textos e baixar o que você compartilhar.")
-        yes = mb.addButton("ACEITAR", QMessageBox.AcceptRole)
+        yes = mb.addButton("Aceitar", QMessageBox.AcceptRole)
         yes.setProperty("kind", "primary")
-        mb.addButton("RECUSAR", QMessageBox.RejectRole)
+        mb.addButton("Recusar", QMessageBox.RejectRole)
         mb.exec()
         self.up.decide(dev.id, mb.clickedButton() is yes)
         self.pages["connect"].refresh()
@@ -417,13 +416,13 @@ class MainWindow(QMainWindow):
         self.activateWindow()
         mb = QMessageBox(self)
         mb.setWindowTitle("Controle remoto")
-        mb.setText(f"\"{dev.name}\" quer VER e CONTROLAR a tela deste PC.")
-        mb.setInformativeText("Ele vai poder abrir os apps Arasaka, clicar e digitar como se estivesse aqui. Enquanto isso, aparece um aviso "
-                              "vermelho no topo da tela, com o botão ENCERRAR. Aceite só se for um aparelho seu.")
-        yes = mb.addButton("PERMITIR", QMessageBox.AcceptRole)
+        mb.setText(f"\"{dev.name}\" quer ver e controlar a tela deste PC.")
+        mb.setInformativeText("Ele vai poder abrir os apps da Central, clicar e digitar como se estivesse aqui. Enquanto isso, aparece um aviso "
+                              "no topo da tela, com o botão Encerrar. Aceite só se for um aparelho seu.")
+        yes = mb.addButton("Permitir", QMessageBox.AcceptRole)
         yes.setProperty("kind", "danger")
-        once = mb.addButton("SÓ DESTA VEZ", QMessageBox.ActionRole)
-        mb.addButton("RECUSAR", QMessageBox.RejectRole)
+        once = mb.addButton("Só desta vez", QMessageBox.ActionRole)
+        mb.addButton("Recusar", QMessageBox.RejectRole)
         mb.exec()
         c = mb.clickedButton()
         self.up.remote.set_perm(dev.id, c in (yes, once), remember=c is not once)   # "so desta vez" nao fica salvo
@@ -463,7 +462,6 @@ class MainWindow(QMainWindow):
 
     def toast(self, text: str):
         self.toast_lbl.setText(text)
-        spaced(self.toast_lbl, 1)
         self.toast_lbl.adjustSize()
         self.toast_lbl.move(self.width() - self.toast_lbl.width() - 24, 20)
         self.toast_lbl.raise_()

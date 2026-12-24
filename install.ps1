@@ -1,5 +1,5 @@
 ﻿# ============================================================
-#   ARASAKA UPLINK // instalador Windows
+#   Correio: instalador Windows
 #   Uso:  clique duas vezes em install.bat
 #         (ou: powershell -ExecutionPolicy Bypass -File install.ps1)
 # ============================================================
@@ -9,13 +9,13 @@ $Dir  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Data = Join-Path $env:LOCALAPPDATA $App
 $Bin  = Join-Path $Data 'bin'
 
-function Step($t) { Write-Host ""; Write-Host "[$script:n] $t" -ForegroundColor Red; $script:n++ }
+function Step($t) { Write-Host ""; Write-Host "[$script:n] $t" -ForegroundColor Cyan; $script:n++ }
 function Ok($t)   { Write-Host "     ■ $t" -ForegroundColor Gray }
 function Warn($t) { Write-Host "     !! $t" -ForegroundColor Yellow }
 $script:n = 1
 
 Write-Host ""
-Write-Host "   A R A S A K A   U P L I N K" -ForegroundColor Red
+Write-Host "   Correio" -ForegroundColor Cyan
 Write-Host "   Arquivos entre PC e celular" -ForegroundColor DarkGray
 
 if (-not (Test-Path (Join-Path $Dir 'arasaka_uplink\app.py'))) { throw "Arquivos do app nao encontrados em $Dir" }
@@ -79,15 +79,18 @@ if (-not ($up -split ';' | Where-Object { $_ -eq $Bin })) {
 
 # atalhos
 $ws = New-Object -ComObject WScript.Shell
-$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Arasaka Uplink.lnk'
-$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Arasaka Uplink.lnk'
+$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Correio.lnk'
+$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Correio.lnk'
+foreach ($d in @('Programs', 'Desktop')) {   # o atalho de antes do nome novo
+    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path ([Environment]::GetFolderPath($d)) 'Arasaka Uplink.lnk')
+}
 foreach ($lnk in @($menu, $desk)) {
     $s = $ws.CreateShortcut($lnk)
     $s.TargetPath = $pyw
     $s.Arguments = "`"$launch`""
     $s.WorkingDirectory = $env:USERPROFILE
     if (Test-Path $ico) { $s.IconLocation = $ico }
-    $s.Description = 'Arasaka Uplink - Arquivos entre PC e celular'
+    $s.Description = 'Correio - Arquivos entre PC e celular'
     $s.Save()
 }
 Ok "atalhos no Menu Iniciar e na Area de Trabalho"
@@ -120,6 +123,6 @@ if ((Test-Path (Join-Path $Sc 'scrcpy.exe')) -and ((Get-Content (Join-Path $Sc '
 }
 
 Write-Host ""
-Write-Host " ■ INSTALACAO CONCLUIDA" -ForegroundColor Red
-Write-Host "   Abra 'Arasaka Uplink' no Menu Iniciar."
+Write-Host " ■ Pronto" -ForegroundColor Cyan
+Write-Host "   Abra 'Correio' no Menu Iniciar."
 Write-Host ""

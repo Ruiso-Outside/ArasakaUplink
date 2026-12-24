@@ -1,5 +1,5 @@
 """
-ARASAKA UPLINK // aba Celular: controlar o celular Android pelo PC (com a senha do Linux).
+Correio: aba Celular: controlar o celular Android pelo PC (com a senha do Linux).
 """
 from __future__ import annotations
 
@@ -8,13 +8,12 @@ import time
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QObject, Qt, QTimer, Signal
-from PySide6.QtGui import QColor
 from PySide6.QtSvgWidgets import QSvgWidget
-from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget,
-                               QListWidgetItem, QPlainTextEdit, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QLineEdit,
+                               QListWidget, QListWidgetItem, QPlainTextEdit, QVBoxLayout, QWidget)
 
 from . import auth, core, phone
-from .kit import CutFrame, Page, button, label
+from .kit import ERR, OK, Page, Panel, button, fade, label
 
 
 class Runner(QObject):
@@ -43,11 +42,11 @@ class FilesDialog(QDialog):
         self.resize(760, 560)
         lay = QVBoxLayout(self)
         top = QHBoxLayout()
-        top.addWidget(button("↑ PASTA DE CIMA", None, self.up))
+        top.addWidget(button("↑ Pasta de cima", None, self.up))
         self.path = QLineEdit("/sdcard")
         self.path.returnPressed.connect(self.load)
         top.addWidget(self.path, 1)
-        top.addWidget(button("ATUALIZAR", None, self.load))
+        top.addWidget(button("Atualizar", None, self.load))
         lay.addLayout(top)
         self.list = QListWidget()
         self.list.setObjectName("files")
@@ -55,8 +54,8 @@ class FilesDialog(QDialog):
         self.list.itemDoubleClicked.connect(self.open)
         lay.addWidget(self.list, 1)
         row = QHBoxLayout()
-        row.addWidget(button("COPIAR PARA O PC", "primary", self.pull))
-        row.addWidget(button("ENVIAR ARQUIVOS PARA CÁ", None, self.push))
+        row.addWidget(button("Copiar para o PC", "primary", self.pull))
+        row.addWidget(button("Enviar arquivos para cá", None, self.push))
         row.addStretch()
         self.status = label("", "muted")
         row.addWidget(self.status)
@@ -125,7 +124,7 @@ class FilesDialog(QDialog):
 
 class PhonePage(Page):
     def __init__(self, win):
-        super().__init__(win, "CELULAR", "Use o seu celular Android pelo PC, até com a tela quebrada", "UPLINK://LINK-ANDROID")
+        super().__init__(win, "Celular", "Use o seu celular Android pelo PC, até com a tela quebrada")
         self.gate = auth.Gate()
         self.runner = Runner()
         self.runner.done.connect(self._done)
@@ -134,17 +133,17 @@ class PhonePage(Page):
         self.pairing_stop = False
         self.mirrors = {}
 
-        self.tools_box = CutFrame(cut=10)
+        self.tools_box = Panel(radius=14)
         tl = QVBoxLayout(self.tools_box)
         tl.setContentsMargins(16, 10, 16, 10)
-        self.tools_lbl = label("", "red", wrap=True)
+        self.tools_lbl = label("", "error", wrap=True)
         tl.addWidget(self.tools_lbl)
         self.lay.addWidget(self.tools_box)
 
-        self.lock_box = CutFrame(cut=12)
+        self.lock_box = Panel(radius=14)
         ll = QHBoxLayout(self.lock_box)
         ll.setContentsMargins(18, 12, 18, 12)
-        self.lock_lbl = label("", px=1.5, bold=True, wrap=True)
+        self.lock_lbl = label("", bold=True, wrap=True)
         ll.addWidget(self.lock_lbl, 1)
         self.lock_btn = button("", "primary", self.toggle_lock)
         ll.addWidget(self.lock_btn)
@@ -152,7 +151,7 @@ class PhonePage(Page):
 
         body = QHBoxLayout()
         left = QVBoxLayout()
-        left.addWidget(label("CELULARES", "muted", 2, 11, True))
+        left.addWidget(label("Celulares", "muted", 14, True))
         self.list = QListWidget()
         self.list.setObjectName("files")
         self.list.setMinimumHeight(170)
@@ -160,14 +159,14 @@ class PhonePage(Page):
         left.addWidget(self.list)
         g = QGridLayout()
         g.setSpacing(6)
-        g.addWidget(button("PAREAR PELO QR CODE", "primary", self.pair,
+        g.addWidget(button("Parear pelo QR code", "primary", self.pair,
                            "No celular: Depuração sem fio > Parear dispositivo com QR code"), 0, 0, 1, 2)
-        g.addWidget(button("COM CÓDIGO", None, self.pair_code, "Depuração sem fio > Parear dispositivo com código de pareamento"), 1, 0)
-        g.addWidget(button("POR IP", None, self.connect_ip, "Conectar com o \"Endereço IP e porta\" da tela Depuração sem fio"), 1, 1)
-        g.addWidget(button("PROCURAR NA REDE", None, lambda: self.scan(True), "Procura celulares já pareados na rede"), 2, 0)
-        g.addWidget(button("COMO PAREAR", None, self.how_to, "Passo a passo da primeira vez"), 2, 1)
+        g.addWidget(button("Com código", None, self.pair_code, "Depuração sem fio > Parear dispositivo com código de pareamento"), 1, 0)
+        g.addWidget(button("Por IP", None, self.connect_ip, "Conectar com o \"Endereço IP e porta\" da tela Depuração sem fio"), 1, 1)
+        g.addWidget(button("Procurar na rede", None, lambda: self.scan(True), "Procura celulares já pareados na rede"), 2, 0)
+        g.addWidget(button("Como parear", None, self.how_to, "Passo a passo da primeira vez"), 2, 1)
         left.addLayout(g)
-        self.pair_box = CutFrame(cut=10)
+        self.pair_box = Panel(radius=14)
         pl = QVBoxLayout(self.pair_box)
         pl.setContentsMargins(14, 12, 14, 12)
         self.qr = QSvgWidget()
@@ -176,10 +175,10 @@ class PhonePage(Page):
         pl.addWidget(self.qr, 0, Qt.AlignCenter)
         self.pair_lbl = label("", "muted", wrap=True)
         pl.addWidget(self.pair_lbl)
-        pl.addWidget(button("CANCELAR", None, self.cancel_pair))
+        pl.addWidget(button("Cancelar", None, self.cancel_pair))
         self.pair_box.hide()
         left.addWidget(self.pair_box)
-        left.addWidget(label("Primeira vez? Faça com a tela do celular funcionando: veja COMO PAREAR.", "dim", wrap=True))
+        left.addWidget(label("Primeira vez? Faça com a tela do celular funcionando: veja Como parear.", "dim", wrap=True))
         left.addStretch()
         lw = QWidget()
         lw.setLayout(left)
@@ -187,34 +186,34 @@ class PhonePage(Page):
         body.addWidget(lw)
 
         right = QVBoxLayout()
-        self.detail = CutFrame(cut=14)
+        self.detail = Panel(radius=14)
         dl = QVBoxLayout(self.detail)
         dl.setContentsMargins(18, 14, 18, 14)
-        self.p_title = label("", px=3, size=18, bold=True)
+        self.p_title = label("", size=24, bold=True)
         self.p_info = label("", "muted", wrap=True)
         dl.addWidget(self.p_title)
         dl.addWidget(self.p_info)
-        self.block_box = CutFrame(cut=10)
-        self.block_box.set_border(QColor(160, 20, 28))
+        self.block_box = Panel(radius=14)
+        self.block_box.set_border(fade(ERR, .6))
         bl = QVBoxLayout(self.block_box)
         bl.setContentsMargins(14, 10, 14, 10)
-        bl.addWidget(label("■  O CELULAR BLOQUEIA OS TOQUES DO PC", "red", 1.5, bold=True, wrap=True))
+        bl.addWidget(label("O celular bloqueia os toques do PC", "error", bold=True, wrap=True))
         bl.addWidget(label(phone.XIAOMI_HELP, "muted", wrap=True))
         self.block_box.hide()
         dl.addWidget(self.block_box)
-        dl.addWidget(button("ESPELHAR E CONTROLAR", "primary", self.mirror))
+        dl.addWidget(button("Espelhar e controlar", "primary", self.mirror))
         self.screen_off = QCheckBox("apagar a tela do celular ao espelhar")
         self.screen_off.setToolTip("Economiza bateria; o PC continua vendo e mexendo")
         dl.addWidget(self.screen_off)
         grid = QGridLayout()
         grid.setSpacing(6)
-        acts = [("ACORDAR", lambda: self.key("acordar")), ("INÍCIO", lambda: self.key("inicio")), ("VOLTAR", lambda: self.key("voltar")),
-                ("RECENTES", lambda: self.key("recentes")), ("DESLIZAR", self.swipe), ("APAGAR TELA", lambda: self.key("apagar")),
-                ("DIGITAR / PIN", self.type), ("ARQUIVOS", self.files), ("RESGATAR TUDO", self.rescue)]
+        acts = [("Acordar", lambda: self.key("acordar")), ("Início", lambda: self.key("inicio")), ("Voltar", lambda: self.key("voltar")),
+                ("Recentes", lambda: self.key("recentes")), ("Deslizar", self.swipe), ("Apagar tela", lambda: self.key("apagar")),
+                ("Digitar ou PIN", self.type), ("Arquivos", self.files), ("Resgatar tudo", self.rescue)]
         for i, (txt, fn) in enumerate(acts):
-            grid.addWidget(button(txt, "danger" if txt == "RESGATAR TUDO" else None, fn), i // 3, i % 3)
+            grid.addWidget(button(txt, "danger" if txt == "Resgatar tudo" else None, fn), i // 3, i % 3)
         dl.addLayout(grid)
-        dl.addWidget(label("RESGATAR TUDO copia para o PC: fotos e vídeos (DCIM), imagens, filmes, músicas, documentos, downloads, gravações "
+        dl.addWidget(label("Resgatar tudo copia para o PC: fotos e vídeos (DCIM), imagens, filmes, músicas, documentos, downloads, gravações "
                            "e a mídia do WhatsApp e do Telegram.", "dim", wrap=True))
         right.addWidget(self.detail)
         self.log = QPlainTextEdit()
@@ -253,19 +252,19 @@ class PhonePage(Page):
             self.refresh_lock()
             return
         self.lock_btn.setEnabled(False)
-        self.lock_lbl.setText("■  CONFIRME A SENHA NA JANELA DO SISTEMA...")
+        self.lock_lbl.setText("Confirme a senha na janela do sistema...")
         self.runner.run("unlock", self.gate.unlock)
 
     def refresh_lock(self):
         if self.gate.open:
             left = self.gate.left()
-            self.lock_box.set_border(QColor(40, 110, 50))
-            self.lock_lbl.setText(f"■  DESTRAVADO · tranca sozinho em {left // 60}:{left % 60:02d} sem uso")
-            self.lock_btn.setText("TRANCAR AGORA")
+            self.lock_box.set_border(fade(OK, .6))
+            self.lock_lbl.setText(f"■  Destravado · tranca sozinho em {left // 60}:{left % 60:02d} sem uso")
+            self.lock_btn.setText("Trancar agora")
         else:
-            self.lock_box.set_border(QColor(120, 10, 18))
-            self.lock_lbl.setText("■  TRANCADO · para mexer no celular, confirme a sua senha do Linux")
-            self.lock_btn.setText("DESTRAVAR COM A SENHA")
+            self.lock_box.set_border(fade(ERR, .6))
+            self.lock_lbl.setText("Trancado · para mexer no celular, confirme a sua senha do Linux")
+            self.lock_btn.setText("Destravar com a senha")
         self.lock_btn.setEnabled(True)
         self.detail.setEnabled(self.gate.open and bool(self.current()))
 
@@ -276,7 +275,7 @@ class PhonePage(Page):
         old = t["scrcpy"] and phone.scrcpy_version(t["scrcpy"]) < (2, 0)
         self.tools_box.setVisible(bool(missing or old))
         if missing:
-            self.tools_lbl.setText(f"Falta instalar: {', '.join(missing)}. Reinstale o Uplink pela Arasaka Central.")
+            self.tools_lbl.setText(f"Falta instalar: {', '.join(missing)}. Reinstale o Correio pela Central.")
         elif old:
             v = phone.scrcpy_version(t["scrcpy"])
             msg = phone.OLD_SCRCPY.format(v=f"{v[0]}.{v[1]}")
@@ -299,8 +298,8 @@ class PhonePage(Page):
         self.list.blockSignals(True)
         self.list.clear()
         for p in self.phones:
-            st = {"device": "CONECTADO", "unauthorized": "AUTORIZE NO CELULAR", "offline": "OFFLINE"}.get(p.state, p.state.upper())
-            it = QListWidgetItem(f"{self.names.get(p.serial, p.name)}\n{'WI-FI' if p.transport == 'wifi' else 'CABO'}  ·  {st}")
+            st = {"device": "Conectado", "unauthorized": "Autorize no celular", "offline": "Desconectado"}.get(p.state, p.state)
+            it = QListWidgetItem(f"{self.names.get(p.serial, p.name)}\n{'WI-FI' if p.transport == 'wifi' else 'Cabo'}  ·  {st}")
             it.setToolTip(p.serial)
             self.list.addItem(it)
         known = phone.load_known()
@@ -318,10 +317,10 @@ class PhonePage(Page):
         self.detail.setEnabled(self.gate.open and bool(p and p.ready))
         self.block_box.hide()
         if not p:
-            self.p_title.setText("NENHUM CELULAR CONECTADO")
+            self.p_title.setText("Nenhum celular conectado")
             self.p_info.setText("Pareie pelo QR code ou ligue o cabo USB. Se já pareou, ligue a Depuração sem fio no celular (mesma rede Wi-Fi).")
             return
-        self.p_title.setText(self.names.get(p.serial, p.name).upper())
+        self.p_title.setText(self.names.get(p.serial, p.name))
         self.p_info.setText(f"{'Wi-Fi' if p.transport == 'wifi' else 'Cabo USB'} · {p.serial}" +
                             ("\nNo celular, aceite \"Permitir depuração\" e marque \"Sempre permitir neste computador\"." if p.state == "unauthorized" else ""))
         if p.ready and self.gate.open:
@@ -352,9 +351,9 @@ class PhonePage(Page):
             if p:
                 if r.get("name") and self.names.get(p.serial) != r["name"]:
                     self.names[p.serial] = r["name"]
-                    self.list.item(self.list.currentRow()).setText(f"{r['name']}\n{'WI-FI' if p.transport == 'wifi' else 'CABO'}  ·  CONECTADO")
+                    self.list.item(self.list.currentRow()).setText(f"{r['name']}\n{'WI-FI' if p.transport == 'wifi' else 'Cabo'}  ·  conectado")
                 self.block_box.setVisible(bool(r.get("input_blocked")))
-                self.p_title.setText((r.get("name") or p.name).upper())
+                self.p_title.setText((r.get("name") or p.name))
                 bat = f"bateria {r['battery']}%{' (carregando)' if r['charging'] else ''}" if r.get("battery") is not None else ""
                 tela = "tela acesa" if r.get("awake") else "tela apagada" if r.get("awake") is False else ""
                 self.p_info.setText(" · ".join(x for x in (f"Android {r.get('android')}", bat, tela, "Wi-Fi" if p.transport == "wifi" else "cabo USB") if x))
@@ -377,9 +376,9 @@ class PhonePage(Page):
         try:
             self.qr.load(QByteArray(core.qr_svg(qr).encode()))
         except ImportError:
-            self.win.alert("QR code", "Falta o pacote qrcode: reinstale o Uplink.")
+            self.win.alert("QR code", "Falta o pacote qrcode: reinstale o Correio.")
             return
-        self.pair_lbl.setText("Leia com o leitor de DENTRO da Depuração sem fio, não com a câmera: Opções do desenvolvedor > toque no nome "
+        self.pair_lbl.setText("Leia com o leitor de dentro da Depuração sem fio, não com a câmera: Opções do desenvolvedor > toque no nome "
                               "Depuração sem fio > Parear dispositivo com QR code. (A câmera comum mostra uma rede Wi-Fi com senha: ignore.) "
                               "Celular e PC na mesma rede. Esperando...")
         self.pair_box.show()
@@ -428,7 +427,7 @@ class PhonePage(Page):
         if not p:
             return
         try:
-            proc = phone.mirror(p.serial, f"ARASAKA UPLINK · {p.name}", self.screen_off.isChecked())
+            proc = phone.mirror(p.serial, f"Correio · {p.name}", self.screen_off.isChecked())
             self.mirrors[p.serial] = [proc, False]
             self._line(f"> espelhando {self.names.get(p.serial, p.name)} (feche a janela para parar)")
         except Exception as e:  # noqa: BLE001
@@ -448,7 +447,7 @@ class PhonePage(Page):
                 self._line(f"!! {why}")
                 if "INJECT_EVENTS" in log or "injectInputEvent" in log:
                     self.block_box.show()
-                    self.win.toast("O celular bloqueou os toques do PC: veja o aviso vermelho")
+                    self.win.toast("O celular bloqueou os toques do PC: veja o aviso acima")
             if proc.poll() is not None:
                 del self.mirrors[serial]
                 if proc.returncode not in (0, None) and not st[1]:
@@ -463,8 +462,8 @@ class PhonePage(Page):
                        "1. Configurações > Sobre o telefone > toque 7 vezes em Número da versão (liga as Opções do desenvolvedor).\n\n"
                        "2. Opções do desenvolvedor > ligue Depuração USB e Depuração sem fio. Xiaomi/Redmi/POCO: ligue também "
                        "\"Depuração USB (Configurações de segurança)\", senão o PC só vê a tela e não mexe.\n\n"
-                       "3. Pelo Wi-Fi: toque no NOME Depuração sem fio > Parear dispositivo com QR code e leia o QR do Uplink com "
-                       "ESSE leitor (a câmera comum não serve). Ou use Parear dispositivo com código de pareamento > COM CÓDIGO.\n\n"
+                       "3. Pelo Wi-Fi: toque no nome Depuração sem fio > Parear dispositivo com QR code e leia o QR do Correio com "
+                       "esse leitor (a câmera comum não serve). Ou use Parear dispositivo com código de pareamento > Com código.\n\n"
                        "4. Pelo cabo (o mais garantido para tela quebrada): ligue no USB e marque \"Sempre permitir neste computador\".\n\n"
                        "Se o celular não aparecer: PROCURAR NA REDE, ou POR IP com o \"Endereço IP e porta\" da tela Depuração sem fio.")
 

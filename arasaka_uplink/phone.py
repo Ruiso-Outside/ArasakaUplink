@@ -1,7 +1,7 @@
 """
-ARASAKA UPLINK // celular Android pelo PC (ADB + scrcpy).
+Correio: celular Android pelo PC (ADB + scrcpy).
 
-Consentimento no celular, uma vez: parear pela "Depuracao sem fio" lendo o QR code do Uplink, ou autorizar pelo cabo
+Consentimento no celular, uma vez: parear pela "Depuracao sem fio" lendo o QR code do Correio, ou autorizar pelo cabo
 USB ("Sempre permitir neste computador"). Depois disso o PC espelha e controla a tela, mexe nos arquivos e resgata as
 fotos e documentos, mesmo com a tela quebrada. O proprio Android mostra uma notificacao enquanto a depuracao estiver
 conectada, e tudo pode ser revogado no celular (Opcoes do desenvolvedor > Revogar autorizacoes de depuracao).
@@ -73,13 +73,13 @@ def scrcpy_version(path: str | None = None) -> tuple[int, int]:
 
 
 OLD_SCRCPY = ("o scrcpy {v} do Ubuntu é antigo demais para o Android 12 ou mais novo: mostra a tela mas não toca nela. "
-              "Atualize o Uplink pela Arasaka Central (o instalador baixa o scrcpy oficial).")
+              "Atualize o Correio pela Central (o instalador baixa o scrcpy oficial).")
 
 
 def adb(*args: str, serial: str | None = None, timeout: float = 30, check: bool = False) -> str:
     exe = adb_bin()
     if not exe:
-        raise RuntimeError("o adb não está instalado " + ("(reinstale o Uplink pela Arasaka Central)" if WIN else "(sudo apt install adb)"))
+        raise RuntimeError("o adb não está instalado " + ("(reinstale o Correio pela Central)" if WIN else "(sudo apt install adb)"))
     cmd = [exe] + (["-s", serial] if serial else []) + list(args)
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, creationflags=NO_WINDOW)
     if check and r.returncode != 0:
@@ -138,7 +138,7 @@ def parse_mdns(text: str) -> list[tuple[str, str, str]]:
 def discover(seconds: float = 4.0) -> list[tuple[str, str, str]]:
     """Procura na rede os celulares com a Depuracao sem fio (mDNS), pelo zeroconf do Python.
 
-    O adb do Ubuntu/Debian vem sem a busca na rede (o `adb mdns services` fica vazio), por isso o Uplink procura sozinho.
+    O adb do Ubuntu/Debian vem sem a busca na rede (o `adb mdns services` fica vazio), por isso o Correio procura sozinho.
     So os anuncios com TLS (pareamento e conexao do Android 11+) contam: o `_adb._tcp` antigo, sem senha, e ignorado.
     """
     try:
@@ -352,7 +352,7 @@ def type_text(serial: str, text: str):
 def mirror(serial: str, title: str, screen_off: bool = False, audio: bool = False) -> subprocess.Popen:
     exe = scrcpy_bin()
     if not exe:
-        raise RuntimeError("o scrcpy não está instalado: reinstale o Uplink pela Arasaka Central")
+        raise RuntimeError("o scrcpy não está instalado: reinstale o Correio pela Central")
     cmd = [exe, "-s", serial, "--window-title", title, "--stay-awake"]
     if screen_off:
         cmd.append("--turn-screen-off")
@@ -360,7 +360,7 @@ def mirror(serial: str, title: str, screen_off: bool = False, audio: bool = Fals
         cmd.append("--no-audio")
     env = dict(os.environ)
     if adb_bin():
-        env["ADB"] = adb_bin()          # o mesmo adb do Uplink (outro adb derrubaria a conexao Wi-Fi)
+        env["ADB"] = adb_bin()          # o mesmo adb do Correio (outro adb derrubaria a conexao Wi-Fi)
     server = Path(exe).with_name("scrcpy-server")
     if server.is_file():
         env["SCRCPY_SERVER_PATH"] = str(server)
