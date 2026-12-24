@@ -20,6 +20,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote
 
 from . import remote as R
+from .core import save_text
 
 HOME = Path.home()
 WIN_OPEN = "@startfile"   # cmd = [WIN_OPEN, atalho.lnk, argumentos...] (Windows)
@@ -62,8 +63,7 @@ class RemoteHub:
         self.temp.discard(dev_id)
         self.perms[dev_id] = ok
         if remember:
-            self.perms_path.parent.mkdir(parents=True, exist_ok=True)
-            self.perms_path.write_text(json.dumps(self.perms, indent=1), encoding="utf-8")
+            save_text(self.perms_path, json.dumps(self.perms, indent=1))
         if not ok:
             self.end_device(dev_id)
 
@@ -72,8 +72,7 @@ class RemoteHub:
         self.pending.discard(dev_id)
         self.temp.discard(dev_id)
         if self.perms.pop(dev_id, None) is not None:
-            self.perms_path.parent.mkdir(parents=True, exist_ok=True)
-            self.perms_path.write_text(json.dumps(self.perms, indent=1), encoding="utf-8")
+            save_text(self.perms_path, json.dumps(self.perms, indent=1))
 
     def end_device(self, dev_id: str | None = None):
         """Encerra as transmissoes de um aparelho (ou de todos)."""
